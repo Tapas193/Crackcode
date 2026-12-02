@@ -51,7 +51,7 @@ export class AuthController {
 
       res.cookie('token', token, {
         httpOnly: true,
-        secure: CONFIG.NODE_ENV === 'production',
+        secure: CONFIG.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
@@ -59,7 +59,10 @@ export class AuthController {
       res.status(201).json({ user, token });
     } catch (err: any) {
       console.error('Registration error:', err);
-      res.status(500).json({ error: 'Internal server error during registration.' });
+      const msg = !process.env.DATABASE_URL
+        ? 'Database is not configured on this server (missing DATABASE_URL).'
+        : 'Internal server error during registration.';
+      res.status(500).json({ error: msg });
     }
   }
 
@@ -94,7 +97,7 @@ export class AuthController {
 
       res.cookie('token', token, {
         httpOnly: true,
-        secure: CONFIG.NODE_ENV === 'production',
+        secure: CONFIG.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
@@ -110,14 +113,17 @@ export class AuthController {
       res.json({ user: safeUser, token });
     } catch (err: any) {
       console.error('Login error:', err);
-      res.status(500).json({ error: 'Internal server error during login.' });
+      const msg = !process.env.DATABASE_URL
+        ? 'Database is not configured on this server (missing DATABASE_URL).'
+        : 'Internal server error during login.';
+      res.status(500).json({ error: msg });
     }
   }
 
   static async logout(req: Request, res: Response): Promise<void> {
     res.clearCookie('token', {
       httpOnly: true,
-      secure: CONFIG.NODE_ENV === 'production',
+      secure: CONFIG.NODE_ENV === 'production' || Boolean(process.env.VERCEL),
       sameSite: 'lax'
     });
     res.json({ message: 'Logged out successfully.' });

@@ -45,7 +45,8 @@ app.get('/api/health', (req: Request, res: Response) => {
     status: 'OK',
     timestamp: new Date().toISOString(),
     service: 'CRACKCODE Backend API',
-    uptime: process.uptime()
+    uptime: process.uptime(),
+    dbConfigured: Boolean(process.env.DATABASE_URL)
   });
 });
 
