@@ -3,13 +3,18 @@
   "services": {
     "client": {
       "root": "client",
-      "framework": "vite"
+      "framework": "vite",
+      "rewrites": [
+        {
+          "source": "/((?!assets/).*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "server": {
       "root": "server",
       "framework": "express",
-      "entrypoint": "src/index.ts",
-      "buildCommand": "npx prisma generate && npm run build"
+      "buildCommand": "npm run build"
     }
   },
   "rewrites": [

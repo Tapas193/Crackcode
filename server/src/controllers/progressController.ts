@@ -1,8 +1,7 @@
 import { Request, Response } from 'express';
-import { PrismaClient, ProgressStatus } from '@prisma/client';
+import { ProgressStatus } from '@prisma/client';
 import { z } from 'zod';
-
-const prisma = new PrismaClient();
+import prisma from '../lib/prisma.js';
 
 const updateProgressSchema = z.object({
   questionId: z.string().min(1, 'Question ID is required'),

@@ -3,6 +3,7 @@ import axios from 'axios';
 export const api = axios.create({
   baseURL: '/api',
   withCredentials: true,
+  timeout: 8000,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -15,4 +16,3 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-

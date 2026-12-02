@@ -53,7 +53,10 @@ export const BookmarksPage: React.FC = () => {
     setError(null);
     try {
       const res = await api.get(`/bookmarks?page=${page}&limit=50`);
-      setBookmarks(res.data.data || []);
+      if (!Array.isArray(res.data?.data)) {
+        throw new Error('Unexpected response from server.');
+      }
+      setBookmarks(res.data.data);
       setTotalPages(res.data.pagination?.totalPages || 1);
       setTotal(res.data.pagination?.total || 0);
     } catch (err: any) {

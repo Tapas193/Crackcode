@@ -97,10 +97,14 @@ export const DashboardPage: React.FC = () => {
           api.get('/questions?limit=1')
         ]);
 
+        if (!Array.isArray(compRes.data?.data)) {
+          throw new Error('Backend API is currently unavailable.');
+        }
+
         setSummary((prev) => ({
           ...prev,
-          totalCompanies: compRes.data.pagination?.total ?? 659,
-          totalQuestions: qRes.data.pagination?.total ?? 3399
+          totalCompanies: compRes.data?.pagination?.total ?? 659,
+          totalQuestions: qRes.data?.pagination?.total ?? 3399
         }));
 
         const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

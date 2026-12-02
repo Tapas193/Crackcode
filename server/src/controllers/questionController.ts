@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
-import { PrismaClient, ProgressStatus } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { ProgressStatus } from '@prisma/client';
+import prisma from '../lib/prisma.js';
 
 export class QuestionController {
   /**

@@ -1,8 +1,7 @@
 import { Request, Response } from 'express';
-import { PrismaClient, ProgressStatus } from '@prisma/client';
+import { ProgressStatus } from '@prisma/client';
 import { CacheService } from '../services/CacheService.js';
-
-const prisma = new PrismaClient();
+import prisma from '../lib/prisma.js';
 
 export class CompanyController {
   /**

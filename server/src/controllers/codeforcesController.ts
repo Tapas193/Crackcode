@@ -1,8 +1,7 @@
 import { Request, Response } from 'express';
-import { PrismaClient, VerificationStatus } from '@prisma/client';
+import { VerificationStatus } from '@prisma/client';
 import { z } from 'zod';
-
-const prisma = new PrismaClient();
+import prisma from '../lib/prisma.js';
 
 // Strictest URL validation: ensures it's a real Codeforces problemset or contest URL
 const CODEFORCES_URL_REGEX = /^https?:\/\/(www\.)?codeforces\.com\/(problemset\/problem\/\d+\/[A-Za-z0-9]+|contest\/\d+\/problem\/[A-Za-z0-9]+|gym\/\d+\/problem\/[A-Za-z0-9]+)/;

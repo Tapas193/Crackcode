@@ -78,9 +78,14 @@ export const QuestionsPage: React.FC = () => {
       if (statusFilter !== 'ALL') params.append('status', statusFilter);
 
       const res = await api.get(`/questions?${params.toString()}`);
-      const qs: Question[] = res.data.data || [];
+      if (!Array.isArray(res.data?.data)) {
+        throw new Error('Unexpected response from server.');
+      }
+      const qs: Question[] = res.data.data;
       setQuestions(qs);
-      setPagination(res.data.pagination);
+      if (res.data.pagination) {
+        setPagination(res.data.pagination);
+      }
 
       registerInitial(
         qs.map((q) => ({

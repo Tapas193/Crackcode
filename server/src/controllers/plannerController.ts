@@ -1,9 +1,8 @@
 import { Request, Response } from 'express';
-import { PrismaClient, TaskStatus, ProgressStatus } from '@prisma/client';
+import { TaskStatus, ProgressStatus } from '@prisma/client';
 import { z } from 'zod';
 import { PlannerService } from '../services/PlannerService.js';
-
-const prisma = new PrismaClient();
+import prisma from '../lib/prisma.js';
 
 const createPlanSchema = z.object({
   companySlug: z.string().min(1, 'Target company slug is required'),

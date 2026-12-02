@@ -1,6 +1,5 @@
-import { PrismaClient, PlanDuration, TaskType, TaskStatus, PlanStatus } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { PlanDuration, TaskType, TaskStatus, PlanStatus } from '@prisma/client';
+import prisma from '../lib/prisma.js';
 
 export interface CreatePlanInput {
   userId: string;

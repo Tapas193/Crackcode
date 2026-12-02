@@ -1,11 +1,10 @@
 import fs from 'fs';
 import path from 'path';
 import Papa from 'papaparse';
-import { PrismaClient, SyncStatus } from '@prisma/client';
+import { SyncStatus } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { formatCompanyName, getCompanyCategory } from '../utils/companyNames.js';
-
-const prisma = new PrismaClient();
+import prisma from '../lib/prisma.js';
 
 interface CsvRow {
   ID?: string;

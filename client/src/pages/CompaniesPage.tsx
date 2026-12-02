@@ -66,8 +66,13 @@ export const CompaniesPage: React.FC = () => {
       if (selectedCategory && selectedCategory !== 'All') params.append('category', selectedCategory);
 
       const res = await api.get(`/companies?${params.toString()}`);
-      setCompanies(res.data.data || []);
-      setPagination(res.data.pagination);
+      if (!Array.isArray(res.data?.data)) {
+        throw new Error('Unexpected response from server.');
+      }
+      setCompanies(res.data.data);
+      if (res.data.pagination) {
+        setPagination(res.data.pagination);
+      }
       if (res.data.categoryCounts) {
         setCategoryCounts(res.data.categoryCounts);
       }

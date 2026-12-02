@@ -1,9 +1,7 @@
 import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import prisma from '../lib/prisma.js';
 import { IngestionService } from '../services/IngestionService.js';
 import { CacheService } from '../services/CacheService.js';
-
-const prisma = new PrismaClient();
 
 export class AdminController {
   /**
