@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Save, AlertCircle } from 'lucide-react';
+import { getErrorMessage } from '../../api/client.js';
 
 interface NotesModalProps {
   isOpen: boolean;
@@ -40,7 +41,7 @@ export const NotesModal: React.FC<NotesModalProps> = ({
       await onSave(notes, needsRevision);
       onClose();
     } catch (err: any) {
-      setError(err?.response?.data?.error || 'Failed to save notes. Please sign in to save.');
+      setError(getErrorMessage(err, 'Failed to save notes. Please sign in to save.'));
     } finally {
       setIsSaving(false);
     }

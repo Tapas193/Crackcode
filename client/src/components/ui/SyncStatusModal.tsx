@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, RefreshCw, CheckCircle2, Database, ShieldAlert } from 'lucide-react';
-import { api } from '../../api/client.js';
+import { api, getErrorMessage } from '../../api/client.js';
 import { useAuthStore } from '../../stores/authStore.js';
 
 interface SyncStatusModalProps {
@@ -67,7 +67,7 @@ export const SyncStatusModal: React.FC<SyncStatusModalProps> = ({ isOpen, onClos
       setMessage('Synchronization completed successfully!');
       await fetchStatus();
     } catch (err: any) {
-      setMessage(`Sync error: ${err.response?.data?.error || err.message}`);
+      setMessage(`Sync error: ${getErrorMessage(err, 'Synchronization failed.')}`);
     } finally {
       setSyncing(false);
     }

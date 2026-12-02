@@ -13,7 +13,7 @@ import {
   AlertCircle,
   RefreshCw
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, getErrorMessage } from '../api/client.js';
 import { Company, Question, Pagination } from '../types/index.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { useProgressStore } from '../stores/progressStore.js';
@@ -80,7 +80,7 @@ export const CompanyDetailsPage: React.FC = () => {
       })
       .catch((err) => {
         console.error('Error fetching company overview:', err);
-        setError(err.response?.data?.error || 'Failed to load company overview.');
+        setError(getErrorMessage(err, 'Failed to load company overview.'));
       })
       .finally(() => setLoading(false));
   };

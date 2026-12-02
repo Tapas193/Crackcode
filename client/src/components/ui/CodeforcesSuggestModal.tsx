@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Send, CheckCircle } from 'lucide-react';
-import { api } from '../../api/client.js';
+import { api, getErrorMessage } from '../../api/client.js';
 
 interface CodeforcesSuggestModalProps {
   isOpen: boolean;
@@ -44,7 +44,7 @@ export const CodeforcesSuggestModal: React.FC<CodeforcesSuggestModalProps> = ({
         onClose();
       }, 1800);
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to submit Codeforces link. Please verify URL.');
+      setError(getErrorMessage(err, 'Failed to submit Codeforces link. Please verify URL.'));
     } finally {
       setIsSubmitting(false);
     }

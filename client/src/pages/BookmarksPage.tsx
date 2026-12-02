@@ -12,7 +12,7 @@ import {
   Search,
   RefreshCw
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, getErrorMessage } from '../api/client.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { DifficultyBadge } from '../components/ui/DifficultyBadge.js';
 import { StatusBadge } from '../components/ui/StatusBadge.js';
@@ -61,7 +61,7 @@ export const BookmarksPage: React.FC = () => {
       setTotal(res.data.pagination?.total || 0);
     } catch (err: any) {
       console.error('Error fetching bookmarks:', err);
-      setError(err.response?.data?.error || 'Failed to load bookmarked problems.');
+      setError(getErrorMessage(err, 'Failed to load bookmarked problems.'));
     } finally {
       setLoading(false);
     }

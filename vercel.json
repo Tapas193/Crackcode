@@ -13,8 +13,7 @@
     },
     "server": {
       "root": "server",
-      "framework": "express",
-      "buildCommand": "npm run build"
+      "framework": "express"
     }
   },
   "rewrites": [

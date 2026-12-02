@@ -26,7 +26,7 @@ import {
   RefreshCw,
   Clock
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, getErrorMessage } from '../api/client.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { ProgressSummary, ActivityDay, CompanyProgress, PreparationPlan } from '../types/index.js';
 import { DifficultyBadge } from '../components/ui/DifficultyBadge.js';
@@ -134,7 +134,7 @@ export const DashboardPage: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Error loading dashboard data:', err);
-      setError(err.response?.data?.error || 'Unable to load dashboard workspace data. Please try again.');
+      setError(getErrorMessage(err, 'Unable to load dashboard workspace data. Please try again.'));
     } finally {
       setLoading(false);
     }

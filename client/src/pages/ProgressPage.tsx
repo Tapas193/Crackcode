@@ -22,7 +22,7 @@ import {
   AlertCircle,
   RefreshCw
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, getErrorMessage } from '../api/client.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { ProgressSummary, ActivityDay, CompanyProgress } from '../types/index.js';
 import { Skeleton } from '../components/ui/Skeleton.js';
@@ -67,7 +67,7 @@ export const ProgressPage: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Error fetching progress metrics:', err);
-      setError(err.response?.data?.error || 'Failed to load progress analytics.');
+      setError(getErrorMessage(err, 'Failed to load progress analytics.'));
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { api } from '../api/client.js';
+import { api, getErrorMessage } from '../api/client.js';
 import { User } from '../types/index.js';
 
 interface AuthState {
@@ -47,7 +47,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ user: res.data.user, isAuthenticated: true, isGuest: false, isLoading: false });
       return true;
     } catch (err: any) {
-      const msg = err.response?.data?.error || 'Invalid email or password.';
+      const msg = getErrorMessage(err, 'Invalid email or password.');
       set({ error: msg, isLoading: false });
       return false;
     }
@@ -61,7 +61,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ user: res.data.user, isAuthenticated: true, isGuest: false, isLoading: false });
       return true;
     } catch (err: any) {
-      const msg = err.response?.data?.error || 'Failed to create account.';
+      const msg = getErrorMessage(err, 'Failed to create account.');
       set({ error: msg, isLoading: false });
       return false;
     }

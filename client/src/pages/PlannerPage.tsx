@@ -11,7 +11,7 @@ import {
   AlertCircle,
   RefreshCw
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, getErrorMessage } from '../api/client.js';
 import { PreparationPlan } from '../types/index.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { DifficultyBadge } from '../components/ui/DifficultyBadge.js';
@@ -128,7 +128,7 @@ export const PlannerPage: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Error fetching plans:', err);
-      setError(err.response?.data?.error || 'Failed to load preparation roadmaps.');
+      setError(getErrorMessage(err, 'Failed to load preparation roadmaps.'));
     } finally {
       setLoading(false);
     }
@@ -166,7 +166,7 @@ export const PlannerPage: React.FC = () => {
     } catch (err: any) {
       setNotification({
         type: 'error',
-        message: `Failed to create plan: ${err.response?.data?.error || err.message}`
+        message: `Failed to create plan: ${getErrorMessage(err, 'Please try again.')}`
       });
     } finally {
       setIsGenerating(false);
@@ -220,7 +220,7 @@ export const PlannerPage: React.FC = () => {
     } catch (err: any) {
       setNotification({
         type: 'error',
-        message: err.response?.data?.error || 'Failed to reschedule overdue tasks.'
+        message: getErrorMessage(err, 'Failed to reschedule overdue tasks.')
       });
     } finally {
       setRescheduling(false);

@@ -11,7 +11,7 @@ import {
   AlertCircle,
   RefreshCw
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, getErrorMessage } from '../api/client.js';
 import { Question, Pagination } from '../types/index.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { useProgressStore } from '../stores/progressStore.js';
@@ -98,7 +98,7 @@ export const QuestionsPage: React.FC = () => {
       );
     } catch (err: any) {
       console.error('Error fetching questions:', err);
-      setError(err.response?.data?.error || 'Failed to load questions catalog.');
+      setError(getErrorMessage(err, 'Failed to load questions catalog.'));
     } finally {
       setLoading(false);
     }

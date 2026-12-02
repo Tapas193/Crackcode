@@ -10,7 +10,7 @@ import {
   AlertCircle,
   RefreshCw
 } from 'lucide-react';
-import { api } from '../api/client.js';
+import { api, getErrorMessage } from '../api/client.js';
 import { Company, Pagination } from '../types/index.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { Skeleton } from '../components/ui/Skeleton.js';
@@ -78,7 +78,7 @@ export const CompaniesPage: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Error fetching companies:', err);
-      setError(err.response?.data?.error || 'Failed to load company catalog.');
+      setError(getErrorMessage(err, 'Failed to load company catalog.'));
     } finally {
       setLoading(false);
     }
