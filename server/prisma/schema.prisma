@@ -1,0 +1,237 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ProgressStatus {
+  UNSOLVED
+  ATTEMPTED
+  SOLVED
+}
+
+enum PlanDuration {
+  THIRTY_DAYS
+  THREE_MONTHS
+  SIX_MONTHS
+}
+
+enum PlanStatus {
+  ACTIVE
+  COMPLETED
+  PAUSED
+}
+
+enum TaskType {
+  PRACTICE
+  REVISION
+  MOCK_INTERVIEW
+  ASSESSMENT
+}
+
+enum TaskStatus {
+  PENDING
+  COMPLETED
+  SKIPPED
+  RESCHEDULED
+}
+
+enum VerificationStatus {
+  VERIFIED
+  COMMUNITY
+  PENDING
+  REJECTED
+}
+
+enum MappingSource {
+  SYSTEM_SEED
+  USER_SUBMISSION
+  ADMIN_APPROVED
+}
+
+enum SyncStatus {
+  IN_PROGRESS
+  SUCCESS
+  PARTIAL_FAILURE
+  FAILED
+}
+
+model User {
+  id               String                 @id @default(uuid())
+  name             String
+  email            String                 @unique
+  password         String
+  role             UserRole               @default(USER)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  progress         UserQuestionProgress[]
+  preparationPlans PreparationPlan[]
+  cfSubmissions    CodeforcesMapping[]    @relation("UserSubmittedMappings")
+
+  @@index([email])
+  @@index([role])
+}
+
+model Company {
+  id               String            @id @default(uuid())
+  name             String
+  slug             String            @unique
+  logo             String?
+  category         String            @default("Product") // "FAANG", "Product", "Finance", "Startup", "Services"
+  totalQuestions   Int               @default(0)
+  easyCount        Int               @default(0)
+  mediumCount      Int               @default(0)
+  hardCount        Int               @default(0)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  companyQuestions CompanyQuestion[]
+  preparationPlans PreparationPlan[]
+
+  @@index([slug])
+  @@index([category])
+  @@index([totalQuestions])
+}
+
+model Question {
+  id                 String                 @id @default(uuid())
+  externalId         String                 @unique // Numeric LeetCode ID e.g. "1"
+  title              String
+  slug               String
+  url                String
+  difficulty         String                 // "Easy", "Medium", "Hard"
+  acceptanceRate     Float
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  companyQuestions   CompanyQuestion[]
+  userProgress       UserQuestionProgress[]
+  planTasks          PlanTask[]
+  codeforcesMappings CodeforcesMapping[]
+
+  @@index([externalId])
+  @@index([difficulty])
+  @@index([title])
+}
+
+model CompanyQuestion {
+  id          String   @id @default(uuid())
+  companyId   String
+  questionId  String
+  timePeriod  String   // "thirty-days", "three-months", "six-months", "more-than-six-months", "all"
+  frequency   Float
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, questionId, timePeriod])
+  @@index([companyId, timePeriod])
+  @@index([frequency])
+  @@index([questionId])
+}
+
+model UserQuestionProgress {
+  id              String         @id @default(uuid())
+  userId          String
+  questionId      String
+  status          ProgressStatus @default(UNSOLVED)
+  isBookmarked    Boolean        @default(false)
+  needsRevision   Boolean        @default(false)
+  notes           String?
+  lastAttemptedAt DateTime?
+  solvedAt        DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question        Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, status])
+  @@index([userId, isBookmarked])
+  @@index([userId, needsRevision])
+}
+
+model PreparationPlan {
+  id              String          @id @default(uuid())
+  userId          String
+  companyId       String
+  duration        PlanDuration
+  dailyHours      Int             @default(2)
+  questionsPerDay Int             @default(2)
+  skillLevel      String          @default("Intermediate")
+  startDate       DateTime        @default(now())
+  endDate         DateTime
+  status          PlanStatus      @default(ACTIVE)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  tasks           PlanTask[]
+
+  @@index([userId, status])
+  @@index([companyId])
+}
+
+model PlanTask {
+  id               String          @id @default(uuid())
+  planId           String
+  questionId       String?
+  dayNumber        Int
+  scheduledDate    DateTime
+  taskType         TaskType        @default(PRACTICE)
+  status           TaskStatus      @default(PENDING)
+  title            String
+  description      String?
+  rescheduledCount Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  plan             PreparationPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  question         Question?       @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([planId, dayNumber])
+  @@index([scheduledDate])
+  @@index([status])
+}
+
+model CodeforcesMapping {
+  id                 String             @id @default(uuid())
+  questionId         String
+  codeforcesUrl      String
+  cfProblemName      String?
+  cfContestId        String?
+  cfIndex            String?
+  verificationStatus VerificationStatus @default(VERIFIED)
+  source             MappingSource      @default(SYSTEM_SEED)
+  submittedByUserId  String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  question           Question           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  submittedByUser    User?              @relation("UserSubmittedMappings", fields: [submittedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([questionId, codeforcesUrl])
+  @@index([questionId, verificationStatus])
+}
+
+model SyncLog {
+  id                String     @id @default(uuid())
+  status            SyncStatus @default(IN_PROGRESS)
+  triggeredBy       String     @default("MANUAL_ADMIN") // "MANUAL_ADMIN", "SYSTEM_STARTUP", "INCREMENTAL_SYNC"
+  totalCompanies    Int        @default(0)
+  syncedCompanies   Int        @default(0)
+  failedCompanies   String     @default("[]") // JSON string of failed slugs
+  questionsUpserted Int        @default(0)
+  relationsUpserted Int        @default(0)
+  errors            String     @default("[]") // JSON string of error details
+  durationMs        Int        @default(0)
+  startedAt         DateTime   @default(now())
+  completedAt       DateTime?
+
+  @@index([status])
+  @@index([startedAt])
+}
+
